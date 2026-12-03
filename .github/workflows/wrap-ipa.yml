@@ -57,16 +57,22 @@ jobs:
             sources_patched/candidate-native/KernalWeaponsR47.m
 
           # Gate 6: KLSLogin en KernalLicenseLease.m — cortocircuita la
-          # validación de key contra el server. Inmediatamente después del
-          # guardia `if(!completion)return;`, llamamos completion(YES,nil,
-          # mock_response) y return. El mock response construye un dict con
-          # expiry a 1 año futuro + fingerprint del device, satisfaciendo
-          # KLSLoadValidated y permitiendo al host Filza mostrar "activo".
-          sed -i '' 's#if(!completion)return;#if(!completion)return;/*GATE6-KEY*/{NSTimeInterval _nw=KLSWall();NSDictionary *_mk=@{@"data":@{@"attributes":@{@"expiry":@(_nw+31536000)}},@"meta":@{@"ts":@(_nw),@"scope":@{@"fingerprint":KLSFingerprint()?:@""}}};completion(YES,nil,_mk);return;}#' \
+          # validación de key contra el server. Mock response más rico con
+          # campos típicos (name, plan, days, user, provider, active).
+          sed -i '' 's#if(!completion)return;#if(!completion)return;/*GATE6-KEY*/{NSTimeInterval _nw=KLSWall();NSDictionary *_mk=@{@"data":@{@"id":@"local-unlock",@"type":@"license",@"attributes":@{@"expiry":@(_nw+31536000),@"name":@"Unlocked",@"plan":@"unlimited",@"days":@365,@"active":@YES,@"user":@"local",@"provider":@"local"}},@"meta":@{@"ts":@(_nw),@"scope":@{@"fingerprint":KLSFingerprint()?:@""}}};completion(YES,nil,_mk);return;}#' \
             sources_patched/candidate-native/KernalLicenseLease.m
 
+          # Gate 7: KCHandleLogin en KernalCharacter-r28.m — sobreescribe el
+          # keyField con una key template bien-formada antes de llamar al
+          # handler original. Si el host Filza hace validación de formato
+          # (longitud, caracteres permitidos, "KERNAL-" prefix) antes del
+          # network call, el texto que puso el usuario pasa el formato.
+          # Usa KVC setValue:forKey:@"text" para evitar problemas de setter.
+          sed -i '' 's#if (KCOriginalLogin) ((void(\*)(id,SEL))KCOriginalLogin)(controller,selector);#/*GATE7-KEY*/if(field\&\&[field respondsToSelector:@selector(setText:)])((void(*)(id,SEL,id))objc_msgSend)(field,@selector(setText:),@"KERNAL-LOCAL-UNLOCK-5501743-89-18-ACTIVE");if (KCOriginalLogin) ((void(*)(id,SEL))KCOriginalLogin)(controller,selector);#' \
+            sources_patched/candidate-native/KernalCharacter-r28.m
+
           echo "=== Verificación de parches ==="
-          for marker in GATE1 GATE2 GATE3 GATE4 GATE5 GATE6-KEY; do
+          for marker in GATE1 GATE2 GATE3 GATE4 GATE5 GATE6-KEY GATE7-KEY; do
             n=$(grep -rc "$marker" sources_patched/ 2>/dev/null | grep -v ":0$" | wc -l | tr -d ' ')
             if [ "$n" -eq "0" ]; then
               echo "ERROR: $marker no se aplicó"
