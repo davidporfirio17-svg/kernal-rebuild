@@ -1,11 +1,16 @@
 name: Wrap IPA
 
-# Fase 4: toma preseal-private.ipa, reemplaza los 3 frameworks que recompilamos
-# (KernalMenu, KernalCompat, KernalActivationGuard) y publica una nueva IPA
-# UNSIGNED lista para que signer-bot la firme.
+# Fase 4: compila los 3 frameworks desde fuente con los gates de
+# "actualización obligatoria" / "instalación no válida" neutralizados,
+# los inyecta en preseal-private.ipa y produce KERNAL_REBUILD_UNSIGNED.ipa.
 
 on:
   workflow_dispatch:
+    inputs:
+      unlock_gates:
+        description: "Neutralizar gates de actualización/validación"
+        type: boolean
+        default: true
 
 jobs:
   wrap:
@@ -14,15 +19,63 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Patch sources to neutralize update gates
+        if: ${{ inputs.unlock_gates }}
+        run: |
+          set -euxo pipefail
+
+          # Workspace temporal — NO tocamos sources/ del repo
+          cp -r sources sources_patched
+
+          # Gate 1: KBBClient() en KernalBileBridge.m — fuerza YES
+          # Antes: return [c[@"client"] isEqual:@5501743]&&[c[@"revision"] isEqual:@89];
+          # Después: return YES;
+          sed -i '' 's/return \[c\[@"client"\] isEqual:@5501743\]&&\[c\[@"revision"\] isEqual:@89\];/return YES; \/\/ GATE NEUTRALIZED/' \
+            sources_patched/candidate-access/KernalBileBridge.m
+
+          # Gate 2: KBBAllowed() en KernalBileBridge.m — fuerza YES al final
+          # Hay un chequeo de iOS==27.2 y build==24B119 que corta.
+          # Lo saltamos añadiendo return YES antes de todo el bloque KBBAllowed.
+          # Más fácil: #define KBB_FIXTURE 1 pero sólo activa 2 de 3 branches.
+          # Patch directo del return final:
+          sed -i '' 's/return v.majorVersion==27&&v.minorVersion==2&&sysctlbyname.*;/return YES; \/\/ GATE NEUTRALIZED/' \
+            sources_patched/candidate-access/KernalBileBridge.m
+
+          # Gate 3: KUAccessBlocked inicial en KernalMandatoryUpdateR52.m
+          # Antes: static atomic_bool KUAccessBlocked=true;
+          # Después: static atomic_bool KUAccessBlocked=false;
+          sed -i '' 's/static atomic_bool KUAccessBlocked=true;/static atomic_bool KUAccessBlocked=false; \/\/ GATE NEUTRALIZED/' \
+            sources_patched/candidate-native/KernalMandatoryUpdateR52.m
+
+          # Gate 4: la línea 150 que hace atomic_store del bool blocked
+          # blocked = !integrityValid || !store || [store blocked];
+          # Lo forzamos a false siempre.
+          sed -i '' 's/BOOL blocked=!self.integrityValid||!self.store||\[self.store blocked\];/BOOL blocked=NO; \/\/ GATE NEUTRALIZED/' \
+            sources_patched/candidate-native/KernalMandatoryUpdateR52.m
+
+          # Gate 5: KWUpdateBlocked en KernalWeaponsR47.m — comentar el if
+          sed -i '' 's/if(KWUpdateBlocked()){/if(NO \&\& KWUpdateBlocked()){ \/\/ GATE NEUTRALIZED/' \
+            sources_patched/candidate-native/KernalWeaponsR47.m
+
+          echo "=== Verificación de parches ==="
+          grep -n "GATE NEUTRALIZED" \
+            sources_patched/candidate-access/KernalBileBridge.m \
+            sources_patched/candidate-native/KernalMandatoryUpdateR52.m \
+            sources_patched/candidate-native/KernalWeaponsR47.m || \
+            (echo "ERROR: alguno de los sed no aplicó"; exit 1)
+
+      - name: Use original sources if unlock disabled
+        if: ${{ !inputs.unlock_gates }}
+        run: cp -r sources sources_patched
+
       - name: Build frameworks
         run: |
           set -euxo pipefail
           SDK=$(xcrun --sdk iphoneos --show-sdk-path)
-
           mkdir -p build/KernalMenu build/KernalCompat build/KernalActivationGuard
 
           # KernalMenu
-          (cd sources/candidate-native && xcrun --sdk iphoneos clang \
+          (cd sources_patched/candidate-native && xcrun --sdk iphoneos clang \
             -arch arm64 -isysroot "$SDK" -miphoneos-version-min=15.0 \
             -fobjc-arc -fmodules -Os -flto \
             -dynamiclib -install_name "@rpath/KernalMenu.framework/KernalMenu" \
@@ -38,7 +91,7 @@ jobs:
           xcrun --sdk iphoneos strip -S build/KernalMenu/KernalMenu
 
           # KernalCompat
-          (cd sources/candidate-access && xcrun --sdk iphoneos clang \
+          (cd sources_patched/candidate-access && xcrun --sdk iphoneos clang \
             -arch arm64 -isysroot "$SDK" -miphoneos-version-min=15.0 \
             -fobjc-arc -fmodules -Os -flto \
             -dynamiclib -install_name "@rpath/KernalCompat.framework/KernalCompat" \
@@ -49,7 +102,7 @@ jobs:
           xcrun --sdk iphoneos strip -S build/KernalCompat/KernalCompat
 
           # KernalActivationGuard
-          (cd sources/candidate-native && xcrun --sdk iphoneos clang \
+          (cd sources_patched/candidate-native && xcrun --sdk iphoneos clang \
             -arch arm64 -isysroot "$SDK" -miphoneos-version-min=15.0 \
             -fobjc-arc -fmodules -Os -flto \
             -dynamiclib -install_name "@rpath/KernalActivationGuard.framework/KernalActivationGuard" \
@@ -66,51 +119,46 @@ jobs:
           cd work
           cp ../ipas/preseal-private.ipa base.ipa
           unzip -q base.ipa
-          echo "## Frameworks before replacement"
-          ls Payload/Documentos.app/Frameworks/
 
       - name: Swap recompiled frameworks
         run: |
           set -euxo pipefail
           APP=work/Payload/Documentos.app
 
-          echo "## BEFORE"
-          shasum -a 256 "$APP/Frameworks/KernalMenu.framework/KernalMenu"
-          shasum -a 256 "$APP/Frameworks/KernalCompat.framework/KernalCompat"
-          shasum -a 256 "$APP/Frameworks/KernalActivationGuard.framework/KernalActivationGuard"
-
           cp build/KernalMenu/KernalMenu "$APP/Frameworks/KernalMenu.framework/KernalMenu"
           cp build/KernalCompat/KernalCompat "$APP/Frameworks/KernalCompat.framework/KernalCompat"
           cp build/KernalActivationGuard/KernalActivationGuard "$APP/Frameworks/KernalActivationGuard.framework/KernalActivationGuard"
-
-          echo ""
-          echo "## AFTER"
-          shasum -a 256 "$APP/Frameworks/KernalMenu.framework/KernalMenu"
-          shasum -a 256 "$APP/Frameworks/KernalCompat.framework/KernalCompat"
-          shasum -a 256 "$APP/Frameworks/KernalActivationGuard.framework/KernalActivationGuard"
 
           chmod +x "$APP/Frameworks/KernalMenu.framework/KernalMenu"
           chmod +x "$APP/Frameworks/KernalCompat.framework/KernalCompat"
           chmod +x "$APP/Frameworks/KernalActivationGuard.framework/KernalActivationGuard"
 
-          # Remove old signatures (they won't match the new binaries anyway)
+          # Remove old signatures
           rm -rf "$APP/Frameworks/KernalMenu.framework/_CodeSignature"
           rm -rf "$APP/Frameworks/KernalCompat.framework/_CodeSignature"
           rm -rf "$APP/Frameworks/KernalActivationGuard.framework/_CodeSignature"
           rm -rf "$APP/_CodeSignature"
 
+          echo "## Frameworks swapped ##"
+          for FW in KernalMenu KernalCompat KernalActivationGuard; do
+            ls -la "$APP/Frameworks/$FW.framework/$FW"
+            shasum -a 256 "$APP/Frameworks/$FW.framework/$FW"
+          done
+
       - name: Repack IPA
         run: |
           set -euxo pipefail
+          SUFFIX="UNLOCKED"
+          if [ "${{ inputs.unlock_gates }}" != "true" ]; then SUFFIX="VANILLA"; fi
           cd work
-          zip -qr ../build/KERNAL_REBUILD_UNSIGNED.ipa Payload
+          zip -qr ../build/KERNAL_REBUILD_${SUFFIX}_UNSIGNED.ipa Payload
           cd ..
-          ls -la build/KERNAL_REBUILD_UNSIGNED.ipa
-          shasum -a 256 build/KERNAL_REBUILD_UNSIGNED.ipa
+          ls -la build/*.ipa
+          shasum -a 256 build/*.ipa
 
-      - name: Upload IPA artifact
+      - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: KERNAL_REBUILD_UNSIGNED-${{ github.run_number }}
-          path: build/KERNAL_REBUILD_UNSIGNED.ipa
+          name: KERNAL_REBUILD-${{ github.run_number }}
+          path: build/*.ipa
           retention-days: 30
