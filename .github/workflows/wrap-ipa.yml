@@ -1,0 +1,116 @@
+name: Wrap IPA
+
+# Fase 4: toma preseal-private.ipa, reemplaza los 3 frameworks que recompilamos
+# (KernalMenu, KernalCompat, KernalActivationGuard) y publica una nueva IPA
+# UNSIGNED lista para que signer-bot la firme.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  wrap:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build frameworks
+        run: |
+          set -euxo pipefail
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+
+          mkdir -p build/KernalMenu build/KernalCompat build/KernalActivationGuard
+
+          # KernalMenu
+          (cd sources/candidate-native && xcrun --sdk iphoneos clang \
+            -arch arm64 -isysroot "$SDK" -miphoneos-version-min=15.0 \
+            -fobjc-arc -fmodules -Os -flto \
+            -dynamiclib -install_name "@rpath/KernalMenu.framework/KernalMenu" \
+            -framework Foundation -framework UIKit -framework WebKit \
+            -framework SceneKit -framework QuartzCore -framework Security \
+            -framework CoreGraphics -framework CoreImage -framework AVFoundation \
+            -framework AudioToolbox -framework CoreLocation -framework CoreMotion \
+            -framework CoreTelephony -framework LocalAuthentication \
+            -framework SystemConfiguration -lobjc \
+            -Wno-objc-missing-super-calls -Wno-deprecated-declarations \
+            -o ../../build/KernalMenu/KernalMenu \
+            KernalMenuIOS27R68.m)
+          xcrun --sdk iphoneos strip -S build/KernalMenu/KernalMenu
+
+          # KernalCompat
+          (cd sources/candidate-access && xcrun --sdk iphoneos clang \
+            -arch arm64 -isysroot "$SDK" -miphoneos-version-min=15.0 \
+            -fobjc-arc -fmodules -Os -flto \
+            -dynamiclib -install_name "@rpath/KernalCompat.framework/KernalCompat" \
+            -framework Foundation -framework Security -lobjc \
+            -Wno-objc-missing-super-calls -Wno-deprecated-declarations \
+            -o ../../build/KernalCompat/KernalCompat \
+            KernalBileBridge.m BileEscape.m)
+          xcrun --sdk iphoneos strip -S build/KernalCompat/KernalCompat
+
+          # KernalActivationGuard
+          (cd sources/candidate-native && xcrun --sdk iphoneos clang \
+            -arch arm64 -isysroot "$SDK" -miphoneos-version-min=15.0 \
+            -fobjc-arc -fmodules -Os -flto \
+            -dynamiclib -install_name "@rpath/KernalActivationGuard.framework/KernalActivationGuard" \
+            -framework Foundation -framework UIKit -framework Security -lobjc \
+            -Wno-objc-missing-super-calls -Wno-deprecated-declarations \
+            -o ../../build/KernalActivationGuard/KernalActivationGuard \
+            KernalActivationGuard.m)
+          xcrun --sdk iphoneos strip -S build/KernalActivationGuard/KernalActivationGuard
+
+      - name: Unpack preseal-private.ipa
+        run: |
+          set -euxo pipefail
+          mkdir -p work
+          cd work
+          cp ../ipas/preseal-private.ipa base.ipa
+          unzip -q base.ipa
+          echo "## Frameworks before replacement"
+          ls Payload/Documentos.app/Frameworks/
+
+      - name: Swap recompiled frameworks
+        run: |
+          set -euxo pipefail
+          APP=work/Payload/Documentos.app
+
+          echo "## BEFORE"
+          shasum -a 256 "$APP/Frameworks/KernalMenu.framework/KernalMenu"
+          shasum -a 256 "$APP/Frameworks/KernalCompat.framework/KernalCompat"
+          shasum -a 256 "$APP/Frameworks/KernalActivationGuard.framework/KernalActivationGuard"
+
+          cp build/KernalMenu/KernalMenu "$APP/Frameworks/KernalMenu.framework/KernalMenu"
+          cp build/KernalCompat/KernalCompat "$APP/Frameworks/KernalCompat.framework/KernalCompat"
+          cp build/KernalActivationGuard/KernalActivationGuard "$APP/Frameworks/KernalActivationGuard.framework/KernalActivationGuard"
+
+          echo ""
+          echo "## AFTER"
+          shasum -a 256 "$APP/Frameworks/KernalMenu.framework/KernalMenu"
+          shasum -a 256 "$APP/Frameworks/KernalCompat.framework/KernalCompat"
+          shasum -a 256 "$APP/Frameworks/KernalActivationGuard.framework/KernalActivationGuard"
+
+          chmod +x "$APP/Frameworks/KernalMenu.framework/KernalMenu"
+          chmod +x "$APP/Frameworks/KernalCompat.framework/KernalCompat"
+          chmod +x "$APP/Frameworks/KernalActivationGuard.framework/KernalActivationGuard"
+
+          # Remove old signatures (they won't match the new binaries anyway)
+          rm -rf "$APP/Frameworks/KernalMenu.framework/_CodeSignature"
+          rm -rf "$APP/Frameworks/KernalCompat.framework/_CodeSignature"
+          rm -rf "$APP/Frameworks/KernalActivationGuard.framework/_CodeSignature"
+          rm -rf "$APP/_CodeSignature"
+
+      - name: Repack IPA
+        run: |
+          set -euxo pipefail
+          cd work
+          zip -qr ../build/KERNAL_REBUILD_UNSIGNED.ipa Payload
+          cd ..
+          ls -la build/KERNAL_REBUILD_UNSIGNED.ipa
+          shasum -a 256 build/KERNAL_REBUILD_UNSIGNED.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KERNAL_REBUILD_UNSIGNED-${{ github.run_number }}
+          path: build/KERNAL_REBUILD_UNSIGNED.ipa
+          retention-days: 30
