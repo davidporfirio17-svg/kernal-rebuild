@@ -1,0 +1,98 @@
+name: Build KernalMenu.framework
+
+# Fase 2: compila KernalMenu desde el entry point KernalMenuIOS27R68.m
+# y compara el SHA256 del binario resultante contra la referencia
+# binaries/KernalMenu-built.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - claude/amazing-hopper-gpz5em
+    paths:
+      - 'sources/candidate-native/**'
+      - '.github/workflows/build-kernalmenu.yml'
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version && xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Compile KernalMenu as dynamic framework
+        working-directory: sources/candidate-native
+        run: |
+          set -euxo pipefail
+
+          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+          OUT=../../build/KernalMenu
+          mkdir -p "$OUT"
+
+          xcrun --sdk iphoneos clang \
+            -arch arm64 \
+            -isysroot "$SDK_PATH" \
+            -miphoneos-version-min=15.0 \
+            -fobjc-arc \
+            -fmodules \
+            -dynamiclib \
+            -install_name "@rpath/KernalMenu.framework/KernalMenu" \
+            -framework Foundation \
+            -framework UIKit \
+            -framework WebKit \
+            -framework SceneKit \
+            -framework QuartzCore \
+            -framework Security \
+            -framework CoreGraphics \
+            -framework CoreImage \
+            -framework AVFoundation \
+            -framework AudioToolbox \
+            -framework CoreLocation \
+            -framework CoreMotion \
+            -framework CoreTelephony \
+            -framework LocalAuthentication \
+            -framework SystemConfiguration \
+            -lobjc \
+            -Wno-objc-missing-super-calls \
+            -Wno-deprecated-declarations \
+            -o "$OUT/KernalMenu" \
+            KernalMenuIOS27R68.m 2>&1 | tee ../../build/compile.log
+
+      - name: Report SHA256
+        if: always()
+        run: |
+          set +e
+          echo "=== Our build ==="
+          if [ -f build/KernalMenu/KernalMenu ]; then
+            shasum -a 256 build/KernalMenu/KernalMenu
+            ls -la build/KernalMenu/KernalMenu
+            file build/KernalMenu/KernalMenu
+          else
+            echo "(no binary produced)"
+          fi
+          echo ""
+          echo "=== Reference binary ==="
+          shasum -a 256 binaries/KernalMenu-built
+          ls -la binaries/KernalMenu-built
+          file binaries/KernalMenu-built
+
+      - name: Upload artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: KernalMenu-${{ github.run_number }}
+          path: |
+            build/KernalMenu/KernalMenu
+            build/compile.log
+          retention-days: 14
+
+      - name: Upload compile log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: KernalMenu-compile-log-${{ github.run_number }}
+          path: build/compile.log
+          retention-days: 14
