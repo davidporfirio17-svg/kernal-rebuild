@@ -1,0 +1,13 @@
+build/
+DerivedData/
+*.xcuserstate
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+node_modules/
+*.o
+!binaries/*.o

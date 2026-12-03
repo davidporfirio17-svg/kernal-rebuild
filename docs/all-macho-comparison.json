@@ -1,0 +1,10 @@
+{
+  "macho_count": 80,
+  "sections_byte_equal_count": 78,
+  "sections_changed": [
+    "Payload/Documentos.app/Frameworks/KernalCompat.framework/KernalCompat",
+    "Payload/Documentos.app/Frameworks/KernalMenu.framework/KernalMenu"
+  ],
+  "signatures_and_headers_excluded": true,
+  "fat_and_32bit_supported": true
+}

@@ -1,0 +1,124 @@
+[
+  {
+    "utc": "2026-11-10T18:50:09.606310+00:00",
+    "action": "connect",
+    "image_sha256": "84b8f7021b96b502943f8c274b9072e67b64504ee77677064029f7710441757c"
+  },
+  {
+    "utc": "2026-11-10T18:51:32.155493+00:00",
+    "action": "click",
+    "status": "ACTION_AND_SCREEN_CAPTURED_NO_RESOURCE_WRITE",
+    "engine_activation_requested": false,
+    "image_sha256": "481b3bbfc23d27ee342f895df85b4f7ebac2c7682e6aea23934127e5b897f1c3"
+  },
+  {
+    "utc": "2026-11-10T18:52:23.661060+00:00",
+    "action": "click",
+    "status": "ACTION_AND_SCREEN_CAPTURED_NO_RESOURCE_WRITE",
+    "engine_activation_requested": false,
+    "image_sha256": "096b0e08477c1b996155ccd1f524b50313a37d286e13cbe0a6ae3f1c2d4981d0"
+  },
+  {
+    "utc": "2026-11-10T18:52:33.101940+00:00",
+    "action": "tap",
+    "status": "ACTION_AND_SCREEN_CAPTURED_NO_RESOURCE_WRITE",
+    "engine_activation_requested": false,
+    "image_sha256": "286449dcea36802270a05935e0bf1d7179c871f73fe90f5822a426a4b0d71411"
+  },
+  {
+    "utc": "2026-11-10T18:53:36.033125+00:00",
+    "action": "integration_shortcut",
+    "status": "NEW_CANDIDATE_SHORTCUT_REQUESTED_REQUIRES_VERIFICATION",
+    "engine_activation_requested": true,
+    "engine_restoration_requested": false,
+    "image_sha256": "4fa0754de10aab2d7c65a1545acefa9d5d741645cc7f52904f611d4e47e78785"
+  },
+  {
+    "utc": "2026-11-10T18:54:24.681465+00:00",
+    "action": "inspect_shortcuts",
+    "status": "SHORTCUTS_OPENED_FOR_TARGETED_READ_ONLY_INSPECTION",
+    "engine_activation_requested": false,
+    "image_sha256": "2c8033cda59377e7a9b73ce04e09ba88499899f1ee1d706e45b8f5f1cfeef117"
+  },
+  {
+    "utc": "2026-11-10T18:54:59.425363+00:00",
+    "action": "shortcuts_hold",
+    "status": "TARGET_SHORTCUT_CONTEXT_MENU_OPENED_NO_EXECUTION",
+    "engine_activation_requested": false,
+    "image_sha256": "cdd0d4e08b0fff9d0e096ef24804bff0cc940e5ed17fad70857960f126f82e97"
+  },
+  {
+    "utc": "2026-11-10T18:55:07.375041+00:00",
+    "action": "shortcuts_edit",
+    "status": "TARGET_SHORTCUT_EDITOR_OPENED_NO_CONTENT_CHANGE",
+    "engine_activation_requested": false,
+    "image_sha256": "9324b18db5cb1cd92a4defaeff872332fe949e6af9a27c209d4301885be89ff0"
+  },
+  {
+    "utc": "2026-11-10T18:55:49.233030+00:00",
+    "action": "integration_direct_run",
+    "status": "DIRECT_EXISTING_ACTIVAR_REQUESTED_REQUIRES_BYTE_VERIFICATION",
+    "engine_activation_requested": true,
+    "image_sha256": "d714821dc5a6a7158236396b7986a960e0cb46397a1e28d6f8da02f9d3c2f6cd"
+  },
+  {
+    "utc": "2026-11-10T18:57:15.943348+00:00",
+    "action": "shortcuts_back",
+    "status": "ACTION_AND_SCREEN_CAPTURED_NO_RESOURCE_WRITE",
+    "engine_activation_requested": false,
+    "image_sha256": "0fce0bb1c8ea28053eb6aa8c2ed4627970ea49a773d4f289fa61e16bb65dca8c"
+  },
+  {
+    "utc": "2026-11-10T18:57:58.394850+00:00",
+    "action": "shortcuts_back",
+    "status": "ACTION_AND_SCREEN_CAPTURED_NO_RESOURCE_WRITE",
+    "engine_activation_requested": false,
+    "image_sha256": "5acd35d448dcdb2f4e673322f4736f4e5efdad3bf56a26aac6f6f81bc0eb770f"
+  },
+  {
+    "utc": "2026-11-10T18:58:35.343697+00:00",
+    "action": "dismiss_execution_result",
+    "status": "ACTION_AND_SCREEN_CAPTURED_NO_RESOURCE_WRITE",
+    "engine_activation_requested": false,
+    "image_sha256": "79396aafbd60d73c3ec248886e493f7f9f9341de6bbf2af73297960833991ecc"
+  },
+  {
+    "utc": "2026-11-10T18:58:41.564192+00:00",
+    "action": "shortcuts_back",
+    "status": "ACTION_AND_SCREEN_CAPTURED_NO_RESOURCE_WRITE",
+    "engine_activation_requested": false,
+    "image_sha256": "06d60c17f03ac5b3c0adf4ced78e51c766f38f51d1c178ba266a82c3c06d7a88"
+  },
+  {
+    "utc": "2026-11-10T18:58:57.423540+00:00",
+    "action": "shortcuts_hold_apagar",
+    "status": "ACTION_AND_SCREEN_CAPTURED_NO_RESOURCE_WRITE",
+    "engine_activation_requested": false,
+    "image_sha256": "e64c946e8bdac57a32f5266189cfc4735fc98abf2666fa63cc53030256ba8d67"
+  },
+  {
+    "utc": "2026-11-10T18:59:04.278777+00:00",
+    "action": "shortcuts_edit",
+    "status": "TARGET_SHORTCUT_EDITOR_OPENED_NO_CONTENT_CHANGE",
+    "engine_activation_requested": false,
+    "image_sha256": "9f1543c365b0f650aef2300acb7a4c94b47a09b7a8dce61c83013d82abc0857c"
+  },
+  {
+    "utc": "2026-11-10T18:59:23.061680+00:00",
+    "action": "shortcuts_reviewed_restore",
+    "status": "APAGAR_SHORTCUT_REQUESTED_REQUIRES_VERIFICATION",
+    "engine_activation_requested": false,
+    "engine_restoration_requested": true,
+    "image_sha256": "1f20e3ad01dc3c367afc74778428141f85e34ddc589490799f659ad34df40618"
+  },
+  {
+    "utc": "2026-11-10T19:00:46.514963+00:00",
+    "action": "activate",
+    "image_sha256": "bbc0f6cc727bb88396c3299a5611c39cb210a8cc3a69ee884454e7bf8e099717"
+  },
+  {
+    "utc": "2026-11-10T19:00:55.863143+00:00",
+    "action": "relaunch",
+    "image_sha256": "310adfb707bd8d4f93db6e612e3f789a90c1debfa1f571a42b5137ee0c91d1a1"
+  }
+]

@@ -1,0 +1,2 @@
+#import "BundleIntegrity.m"
+int main(int c,char**v){@autoreleasepool{NSString*r=[NSString stringWithUTF8String:v[1]];BOOL x=NO;BOOL ok=KIVerifyEx(r,[NSData dataWithContentsOfFile:[r stringByAppendingPathComponent:@"KernalIntegrity.dat"]],KIBase64(@"BNpoUojvh1TcupkH0L3iKQdMt4LTp6A6fWvzKZz0lW6SfvxzbRzbRL6rrWLWtQFnHcclFmLOOA_DTqj_oZ8rj8g"),89,@"com.apple.mobile.MobileHouseArrest",&x);printf("%d\n",ok?1:0);return 0;}}

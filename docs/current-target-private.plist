@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>client</key>
+	<integer>5501743</integer>
+	<key>targetBundle</key>
+	<string>com.dts.freefireth</string>
+	<key>targetContainer</key>
+	<string>/private/var/mobile/Containers/Data/Application/EC88BF6B-2810-4EE0-A74A-3265B2B7281E</string>
+</dict>
+</plist>

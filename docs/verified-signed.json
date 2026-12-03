@@ -1,0 +1,17 @@
+{
+  "utc": "2026-11-10T18:41:41.986282+00:00",
+  "sha256": "5bd3f34a8267fa238db50afcab4565a0ac5655d564d52c3868c9d6a16a77cbdc",
+  "bytes": 50358527,
+  "macho_count": 80,
+  "seconds": 3.191,
+  "status": "PASS_SIGNED_STRICT_AND_NATIVE_INTEGRITY",
+  "client": 58,
+  "build": "27545.89.18",
+  "revision": 89,
+  "original_profile_and_credential_preserved": true,
+  "new_keys": 0,
+  "new_certificates": 0,
+  "charge": 0,
+  "published": false,
+  "installed": false
+}

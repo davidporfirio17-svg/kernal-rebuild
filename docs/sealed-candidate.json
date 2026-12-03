@@ -1,0 +1,16 @@
+{
+  "status": "PASS_UNSIGNED_PRIVATE_CANDIDATE_SEALED",
+  "client": 58,
+  "technical_client": 5501743,
+  "build": "27545.89.18",
+  "revision": 89,
+  "sha256": "dc06a4ffcdd39e681aac36da0a8a1d1bcca0d1e79673c74a6d844b44d3aa5c29",
+  "bytes": 50348142,
+  "native_seal_verified": true,
+  "negative_seal_tests": 3,
+  "same_profile_and_credential": true,
+  "new_certificates": 0,
+  "signed": false,
+  "installed": false,
+  "device_restore_verified": false
+}

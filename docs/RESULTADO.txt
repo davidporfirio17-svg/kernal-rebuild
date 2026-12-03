@@ -1,0 +1,47 @@
+KERNAL + ACCESO PÚBLICO TIPO worse_query — SOLO CLIENTE58
+10 de noviembre2026. Horas de recibos UTC; CDMX=UTC−6.
+
+RESULTADO COMPROBADO
+Candidata privada27545.89.18 instalada. Ciclo físico HEAD: copia original, escritura y restauración byte por byte completadas. Estado posterior INACTIVO. No significa que todas las funciones, AssistiveTouch o el efecto en partida estén comprobados.
+
+QUÉ SE INTEGRÓ
+Adaptación independiente del primitivo público clase7/parte3 con flags0x0000008000000000, conservando la variante anterior y las estrategias existentes de Bile. NO se fusionó el ejecutable privado3105 ni se copiaron sus APIs/licencias/informes. GitHuboficial consultado en esta sesión seguía en commit a72617ed4c764a65d8aac1e91aca95231e72a2cb, releasev2.0/build8. No se obtuvieron fuentesbeta2.2/build15. La coincidencia de nombre worse_query no demuestra igualdad de implementación. Los monitores de ruta no recibieron marcadores: no se ha identificado cuál estrategia concedió acceso en el ciclo físico.
+Se conserva el puente KC/Activar/Apagar/restauración, identidad y revisión89 del cliente58, controles de licencia/política y límites de ruta. El puente fuente es igual byte por byte al anterior; se recompilan acceso y menú para la nueva versión. No se quitaron las barreras generales.
+
+PASOS
+1. Aclaración del propietario: integrar acceso, mantener atajos de AssistiveTouch, solo58.
+2. Consulta directa de repositorio, commit y releaseoficial; fuentesbeta exactas no publicadas allí.
+3. Archivo de fuentes .12 SHA2560e3d185a14663b779a8880f2f1855867becfee80fb7fd657153311e068ad601b. Extracción aislada y comparación de cada archivo de acceso con el archivo fuente, sin tocar el canónico.
+4. Reserva propia de coordinación; preservación de hashes GUI/motor.
+5. Añadida variante del primitivo público. No se ejecutó el exploit en la Mac. Sigue excluida la estrategia que mueve Library propio.
+6. Compilación ARM64 correcta.45 comprobaciones simuladas de transacción/restauración PASS: son pruebas con archivos simulados, no45 pruebas del teléfono.
+7. Construcción de wrapper, recompilación menú, actualización de versiones .18. Sello nativo válido y3 comprobaciones negativas de sello PASS.
+8. Una firma nueva de la candidata usando el certificado/perfil existentes, sin emitir certificados, cobrar ni publicar. codesignestricto e integridad nativa PASS.
+9. Antes de sustituir3105: cierre, doble lectura y respaldo de18 archivos/16104945bytes de sus datos propios. Archivo449016bytes, SHA256935cc72e1368fdc55009449b808e2bcf92b90b7a52e64d969555247d3e22fa1b. Verificación completa del contenido comprimido. No incluye Keychain ni AppGroups. IPA3105 preservada.
+10. Primer intento de actualización rechazado por MIInstallerErrorDomain64: la appinstalada porGBox y KERNAL comparten identificador, pero sus application-identifiers firmados difieren. No fue una prueba de compatibilidad de ejecución.
+11. Propietario autorizó explícitamente retirar3105 e instalar candidata. Desinstalación e instalación correctas, inventario nativo confirma27545.89.18.
+12. Primer comando de apertura falló por orden de argumentos; corregido sin reinstalar. Apertura código0.
+13. Propietario renovó túnel de control con contraseña local. Appium aislado estaba cerrado: se inició solo127.0.0.1:14725, sin reiniciar bot/GUI. Captura y control correctos.
+14. Comparación de80binarios, incluyendo universales/32bits:78conservan secciones byte por byte. Solo cambian KernalCompat y KernalMenu. Las firmas/cabeceras y metadatos de versión se excluyen de esa afirmación.
+15. Primera transferencia alPC bloqueada por revisión automática. Propietario autorizó explícitamente destino C:\IPA_WORK\KERNAL_3105_CLIENT58_20261110; después se copiaron IPA/fuentes/respaldo y se verificaron SHA. ElJSONcomparativo tenía saltos de línea locales distintos: se conservó también mac-byte-comparison.json exacto.
+16. Juegos normal/MAX cerrados. Lookup nativo confirma que el contenedor del juego coincide con el configurado y sellado. No es detección automática tras futuras reinstalaciones.
+17. Estado previo: sin gate, intención ni respaldo HEAD en esta instalación nueva.
+18. Selección HEAD y Guardar. Menú AssistiveTouch conserva ACTiVAR/APAGAR. Primer toque ACTiVAR no produjo recibo; no se contó como ejecución exitosa.
+19. Se inspeccionó el atajo existente, sin editarlo. Ejecución directa de ACTIVAR: estado ACTIVE, respaldo original y hashes original/reemplazo registrados.
+20. Original46096bytes exportado en la Mac ANTES de restaurar y leído dos veces. SHAoriginal26dcf2e2c7a44ea75f0ec455637cfe61a74caf9cbac91f234b76ddb1e030d88c. SHA reemplazo36e8a1859c97b7e7342511ff5ee0a9081da21564e10a39081128156b4f62abb3.
+21. Aviso ACTIVADO cubría la navegación; algunos intentos de navegación/selector fallaron antes de actuar. Se cerró el aviso por coordenada previamente observada. No se repitió la activación.
+22. Se abrió APAGAR existente y se ejecutó su control revisado. EstadoINACTIVE, headrestored_verified, outcome restored_byte_verified.
+23. Lectura restaurada real exportada por el puente, doble lectura AFC. Comparación en la Mac de bytes exportados antes/después: IGUALES,46096bytes. No se presenta como lectura independiente del destino hecha por otra app.
+24. Cierre/reapertura comprobados: interfaz KERNAL visible; recibo posterior after-reopen confirma INACTIVE y restored_verified. La marca write-intent permanece como historial, no como una escritura activa. Cierre de coordinación documentado en coordination-close.json.
+
+LÍMITES
+No comprobadas todas las funciones, NECK/CHEST/armas, efecto en partida, tráfico de Internet, ejecución efectiva desde AssistiveTouch ni todas las versiones/modelos. No se convirtió la captura de tráfico vacía anterior en evidencia. Esta candidata NO incorpora la beta3105 exacta ni su filtro experimental de red.
+Se conserva una ruta configurada al contenedor actual: reinstalarFreeFire puede cambiarla; no prometer autodetección. Las restauraciones prueban contenido, no fechas/inodos/metadatos. No hubo publicación general ni cambios del backend/controlglobal.
+
+ARTEFACTOS
+KERNAL_CLIENT58_BILE_27545.89.18_SIGNED.ipa
+SHA2565bd3f34a8267fa238db50afcab4565a0ac5655d564d52c3868c9d6a16a77cbdc
+Fuentes candidate-source-27545.89.18.tar.gz SHA256234ad971cfaf171ecd789a2ecb9dda9cdc194f4add4ee28f8d90054769058e15
+phone-original-data.tar.gz: respaldo privado previo3105.
+physical-head-evidence/: recibos de bytes. Originales/readbacks permanecen en la Mac.
+PASOS_DOCUMENTADOS.json/phone/: acciones y capturas; source-preflight.json; all-macho-comparison.json; final-verification.json.

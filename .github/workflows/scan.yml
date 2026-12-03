@@ -1,0 +1,37 @@
+name: Scan sources
+
+# Workflow mínimo de Fase 1: valida que el repo ingestó correctamente
+# y lista estadísticas básicas. Los workflows reales de compilación
+# (Fase 2+) se añaden una vez haya un .xcodeproj.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - claude/amazing-hopper-gpz5em
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Count sources
+        run: |
+          echo "## candidate-access"
+          ls -la sources/candidate-access/
+          echo ""
+          echo "## candidate-native (count only)"
+          ls sources/candidate-native/ | wc -l
+          echo ""
+          echo "## binaries"
+          ls -la binaries/
+          echo ""
+          echo "## ipas"
+          ls -la ipas/
+
+      - name: SHA256 of SIGNED IPA
+        run: |
+          sha256sum ipas/KERNAL_CLIENT58_BILE_27545.89.18_SIGNED.ipa
+          echo "Expected: 5bd3f34a8267fa238db50afcab4565a0ac5655d564d52c3868c9d6a16a77cbdc"

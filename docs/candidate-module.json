@@ -1,0 +1,21 @@
+{
+  "utc": "2026-11-10T18:40:34.333951+00:00",
+  "status": "EXPERIMENTAL_ACCESS_MODULE_COMPILES_TRANSACTION_TESTS_PASS",
+  "based_on_kernal": "27545.89.12",
+  "public_worse_query_flags_added": true,
+  "exact_3105_beta_source_used": false,
+  "access_module_sha256": "e32d2f8e328aa38aa644a68e77d7c4008fdc5f756afb2d4d476919b31d665171",
+  "transaction_fixture": {
+    "status": "PASS",
+    "checks": 45,
+    "synthetic_files_only": true
+  },
+  "escape_executed_on_host_or_phone": false,
+  "phone_writes": 0,
+  "changed_access_sources": [
+    "BridgeFixture.m",
+    "BileEscape.m"
+  ],
+  "bridge_byte_equal_original": true,
+  "installed": false
+}

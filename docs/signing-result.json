@@ -1,0 +1,8 @@
+{
+  "utc": "2026-11-10T18:41:41.986282+00:00",
+  "sha256": "5bd3f34a8267fa238db50afcab4565a0ac5655d564d52c3868c9d6a16a77cbdc",
+  "bytes": 50358527,
+  "macho_count": 80,
+  "seconds": 3.191,
+  "status": "SIGNED_REQUIRES_NATIVE_VERIFICATION"
+}

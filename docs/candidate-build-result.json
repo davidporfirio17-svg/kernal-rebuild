@@ -1,0 +1,8 @@
+{
+  "status": "PASS_PRIVATE_BRIDGE_LINKED_NOT_SIGNED",
+  "build": "27545.89.18",
+  "wrapper_sha256": "ea53fec956bdeb4af4052b457c331818f5e75b4c536750a3f14393361324cbcc",
+  "legacy_preserved": true,
+  "signed": false,
+  "installed": false
+}
