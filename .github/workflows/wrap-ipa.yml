@@ -46,8 +46,10 @@ jobs:
             sources_patched/candidate-native/KernalMandatoryUpdateR52.m
 
           # Gate 4: línea 150 — SIN usar // porque está pegada a
-          # atomic_store_explicit(...) en la misma línea
-          sed -i '' 's|BOOL blocked=!self.integrityValid||!self.store||\[self.store blocked\];|BOOL blocked=NO;/*GATE4*/|' \
+          # atomic_store_explicit(...) en la misma línea. Uso # como
+          # separador porque el pattern contiene || que sed BSD interpreta
+          # como fin-de-pattern si | es el separador.
+          sed -i '' 's#BOOL blocked=!self.integrityValid||!self.store||\[self.store blocked\];#BOOL blocked=NO;/*GATE4*/#' \
             sources_patched/candidate-native/KernalMandatoryUpdateR52.m
 
           # Gate 5: KWUpdateBlocked en KernalWeaponsR47.m
