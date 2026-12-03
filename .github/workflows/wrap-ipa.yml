@@ -56,11 +56,14 @@ jobs:
           sed -i '' 's|if(KWUpdateBlocked()){|if(0/*GATE5*/\&\&KWUpdateBlocked()){|' \
             sources_patched/candidate-native/KernalWeaponsR47.m
 
-          # (GATE6 y GATE7 eliminados: no manipulamos key/login. El repo
-          # se usa como fuente de código para Nyxel External v2.)
+          # Gate 6: KLSLogin en KernalLicenseLease.m — mock del round-trip
+          # al server de licencia. Lo que el usuario escriba se IGNORA; el
+          # callback recibe un mock que la UI acepta.
+          sed -i '' 's#if(!completion)return;#if(!completion)return;/*GATE6*/{NSTimeInterval _nw=KLSWall();NSDictionary *_mk=@{@"data":@{@"attributes":@{@"expiry":@(_nw+31536000)}},@"meta":@{@"ts":@(_nw),@"scope":@{@"fingerprint":KLSFingerprint()?:@""}}};completion(YES,nil,_mk);return;}#' \
+            sources_patched/candidate-native/KernalLicenseLease.m
 
           echo "=== Verificación de parches ==="
-          for marker in GATE1 GATE2 GATE3 GATE4 GATE5; do
+          for marker in GATE1 GATE2 GATE3 GATE4 GATE5 GATE6; do
             n=$(grep -rc "$marker" sources_patched/ 2>/dev/null | grep -v ":0$" | wc -l | tr -d ' ')
             if [ "$n" -eq "0" ]; then
               echo "ERROR: $marker no se aplicó"
