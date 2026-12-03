@@ -1,8 +1,9 @@
-name: Build KernalMenu.framework
+name: Build Kernal frameworks
 
-# Fase 2: compila KernalMenu desde el entry point KernalMenuIOS27R68.m
-# y compara el SHA256 del binario resultante contra la referencia
-# binaries/KernalMenu-built.
+# Fase 3: compila los 3 frameworks desde fuente (KernalMenu, KernalCompat,
+# KernalActivationGuard) y compara símbolos con las referencias originales.
+# Los otros 4 frameworks (KernalCompatLegacy, KernalPairingHost/Model,
+# TVNativeInt) se reutilizan as-is del build 3105 heredado.
 
 on:
   workflow_dispatch:
@@ -10,7 +11,7 @@ on:
     branches:
       - claude/amazing-hopper-gpz5em
     paths:
-      - 'sources/candidate-native/**'
+      - 'sources/**'
       - '.github/workflows/build-kernalmenu.yml'
 
 jobs:
@@ -23,76 +24,116 @@ jobs:
       - name: Show Xcode version
         run: xcodebuild -version && xcrun --sdk iphoneos --show-sdk-version
 
-      - name: Compile KernalMenu as dynamic framework
+      - name: Build KernalMenu
         working-directory: sources/candidate-native
         run: |
           set -euxo pipefail
-
-          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
-          OUT=../../build/KernalMenu
-          mkdir -p "$OUT"
-
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          mkdir -p ../../build/KernalMenu
           xcrun --sdk iphoneos clang \
-            -arch arm64 \
-            -isysroot "$SDK_PATH" \
-            -miphoneos-version-min=15.0 \
-            -fobjc-arc \
-            -fmodules \
-            -dynamiclib \
-            -install_name "@rpath/KernalMenu.framework/KernalMenu" \
-            -framework Foundation \
-            -framework UIKit \
-            -framework WebKit \
-            -framework SceneKit \
-            -framework QuartzCore \
-            -framework Security \
-            -framework CoreGraphics \
-            -framework CoreImage \
-            -framework AVFoundation \
-            -framework AudioToolbox \
-            -framework CoreLocation \
-            -framework CoreMotion \
-            -framework CoreTelephony \
-            -framework LocalAuthentication \
-            -framework SystemConfiguration \
-            -lobjc \
-            -Wno-objc-missing-super-calls \
-            -Wno-deprecated-declarations \
-            -o "$OUT/KernalMenu" \
-            KernalMenuIOS27R68.m 2>&1 | tee ../../build/compile.log
+            -arch arm64 -isysroot "$SDK" -miphoneos-version-min=15.0 \
+            -fobjc-arc -fmodules -Os -flto \
+            -dynamiclib -install_name "@rpath/KernalMenu.framework/KernalMenu" \
+            -framework Foundation -framework UIKit -framework WebKit \
+            -framework SceneKit -framework QuartzCore -framework Security \
+            -framework CoreGraphics -framework CoreImage -framework AVFoundation \
+            -framework AudioToolbox -framework CoreLocation -framework CoreMotion \
+            -framework CoreTelephony -framework LocalAuthentication \
+            -framework SystemConfiguration -lobjc \
+            -Wno-objc-missing-super-calls -Wno-deprecated-declarations \
+            -o ../../build/KernalMenu/KernalMenu \
+            KernalMenuIOS27R68.m 2>&1 | tee ../../build/KernalMenu/compile.log
+          xcrun --sdk iphoneos strip -S ../../build/KernalMenu/KernalMenu
 
-      - name: Report SHA256
+      - name: Build KernalCompat
+        working-directory: sources/candidate-access
+        run: |
+          set -euxo pipefail
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          mkdir -p ../../build/KernalCompat
+          xcrun --sdk iphoneos clang \
+            -arch arm64 -isysroot "$SDK" -miphoneos-version-min=15.0 \
+            -fobjc-arc -fmodules -Os -flto \
+            -dynamiclib -install_name "@rpath/KernalCompat.framework/KernalCompat" \
+            -framework Foundation -framework Security \
+            -lobjc \
+            -Wno-objc-missing-super-calls -Wno-deprecated-declarations \
+            -o ../../build/KernalCompat/KernalCompat \
+            KernalBileBridge.m BileEscape.m 2>&1 | tee ../../build/KernalCompat/compile.log
+          xcrun --sdk iphoneos strip -S ../../build/KernalCompat/KernalCompat
+
+      - name: Build KernalActivationGuard
+        working-directory: sources/candidate-native
+        run: |
+          set -euxo pipefail
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          mkdir -p ../../build/KernalActivationGuard
+          xcrun --sdk iphoneos clang \
+            -arch arm64 -isysroot "$SDK" -miphoneos-version-min=15.0 \
+            -fobjc-arc -fmodules -Os -flto \
+            -dynamiclib -install_name "@rpath/KernalActivationGuard.framework/KernalActivationGuard" \
+            -framework Foundation -framework UIKit -framework Security \
+            -lobjc \
+            -Wno-objc-missing-super-calls -Wno-deprecated-declarations \
+            -o ../../build/KernalActivationGuard/KernalActivationGuard \
+            KernalActivationGuard.m 2>&1 | tee ../../build/KernalActivationGuard/compile.log
+          xcrun --sdk iphoneos strip -S ../../build/KernalActivationGuard/KernalActivationGuard
+
+      - name: Report sizes and SHA256
         if: always()
         run: |
           set +e
-          echo "=== Our build ==="
-          if [ -f build/KernalMenu/KernalMenu ]; then
-            shasum -a 256 build/KernalMenu/KernalMenu
-            ls -la build/KernalMenu/KernalMenu
-            file build/KernalMenu/KernalMenu
-          else
-            echo "(no binary produced)"
+          echo "## Our builds vs references"
+          for FW in KernalMenu KernalCompat KernalActivationGuard; do
+            echo ""
+            echo "=== $FW ==="
+            OUR="build/$FW/$FW"
+            REF=""
+            case "$FW" in
+              KernalMenu) REF="binaries/KernalMenu-built" ;;
+              KernalCompat) REF="binaries/KernalCompat-89.18-built" ;;
+              KernalActivationGuard) REF="" ;;
+            esac
+            if [ -f "$OUR" ]; then
+              echo "OURS:"
+              shasum -a 256 "$OUR"
+              ls -la "$OUR"
+              file "$OUR"
+            else
+              echo "(our $FW: no binary produced)"
+            fi
+            if [ -n "$REF" ] && [ -f "$REF" ]; then
+              echo "REFERENCE:"
+              shasum -a 256 "$REF"
+              ls -la "$REF"
+            fi
+          done
+
+      - name: Compare exported ObjC classes (KernalMenu)
+        if: always()
+        run: |
+          set +e
+          echo "## OBJC classes exported"
+          if [ -f build/KernalMenu/KernalMenu ] && [ -f binaries/KernalMenu-built ]; then
+            echo "=== OURS ==="
+            xcrun --sdk iphoneos nm -gU build/KernalMenu/KernalMenu 2>/dev/null | grep "_OBJC_CLASS_\\\$_" | sort -u | tee build/km-our-classes.txt | wc -l
+            echo "=== REFERENCE ==="
+            xcrun --sdk iphoneos nm -gU binaries/KernalMenu-built 2>/dev/null | grep "_OBJC_CLASS_\\\$_" | sort -u | tee build/km-ref-classes.txt | wc -l
+            echo "=== DIFF (-ours +ref) ==="
+            diff build/km-our-classes.txt build/km-ref-classes.txt | head -60
+            echo ""
+            OUR_COUNT=$(wc -l < build/km-our-classes.txt)
+            REF_COUNT=$(wc -l < build/km-ref-classes.txt)
+            COMMON=$(comm -12 build/km-our-classes.txt build/km-ref-classes.txt | wc -l)
+            echo "Our classes:   $OUR_COUNT"
+            echo "Ref classes:   $REF_COUNT"
+            echo "In common:     $COMMON"
           fi
-          echo ""
-          echo "=== Reference binary ==="
-          shasum -a 256 binaries/KernalMenu-built
-          ls -la binaries/KernalMenu-built
-          file binaries/KernalMenu-built
 
-      - name: Upload artifact
-        if: success()
+      - name: Upload build artifacts
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: KernalMenu-${{ github.run_number }}
-          path: |
-            build/KernalMenu/KernalMenu
-            build/compile.log
-          retention-days: 14
-
-      - name: Upload compile log on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: KernalMenu-compile-log-${{ github.run_number }}
-          path: build/compile.log
+          name: kernal-frameworks-${{ github.run_number }}
+          path: build/
           retention-days: 14
