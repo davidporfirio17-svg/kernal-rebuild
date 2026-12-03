@@ -27,42 +27,43 @@ jobs:
           # Workspace temporal — NO tocamos sources/ del repo
           cp -r sources sources_patched
 
+          # IMPORTANTE: muchas líneas del código tienen varios statements en
+          # una sola línea, así que los comentarios // de fin de línea
+          # devoran el resto. Usamos /* */ siempre.
+
           # Gate 1: KBBClient() en KernalBileBridge.m — fuerza YES
-          # Antes: return [c[@"client"] isEqual:@5501743]&&[c[@"revision"] isEqual:@89];
-          # Después: return YES;
-          sed -i '' 's/return \[c\[@"client"\] isEqual:@5501743\]&&\[c\[@"revision"\] isEqual:@89\];/return YES; \/\/ GATE NEUTRALIZED/' \
+          sed -i '' 's|return \[c\[@"client"\] isEqual:@5501743\]&&\[c\[@"revision"\] isEqual:@89\];|return YES;/*GATE1*/|' \
             sources_patched/candidate-access/KernalBileBridge.m
 
           # Gate 2: KBBAllowed() en KernalBileBridge.m — fuerza YES al final
-          # Hay un chequeo de iOS==27.2 y build==24B119 que corta.
-          # Lo saltamos añadiendo return YES antes de todo el bloque KBBAllowed.
-          # Más fácil: #define KBB_FIXTURE 1 pero sólo activa 2 de 3 branches.
-          # Patch directo del return final:
-          sed -i '' 's/return v.majorVersion==27&&v.minorVersion==2&&sysctlbyname.*;/return YES; \/\/ GATE NEUTRALIZED/' \
+          # El patrón original termina con `!strcmp(b,"24B119");` que es
+          # el return final del método, antes del `}` de cierre.
+          sed -i '' 's|return v.majorVersion==27&&v.minorVersion==2&&sysctlbyname("kern.osversion",b,\&n,NULL,0)==0&&!strcmp(b,"24B119");|return YES;/*GATE2*/|' \
             sources_patched/candidate-access/KernalBileBridge.m
 
           # Gate 3: KUAccessBlocked inicial en KernalMandatoryUpdateR52.m
-          # Antes: static atomic_bool KUAccessBlocked=true;
-          # Después: static atomic_bool KUAccessBlocked=false;
-          sed -i '' 's/static atomic_bool KUAccessBlocked=true;/static atomic_bool KUAccessBlocked=false; \/\/ GATE NEUTRALIZED/' \
+          sed -i '' 's|static atomic_bool KUAccessBlocked=true;|static atomic_bool KUAccessBlocked=false;/*GATE3*/|' \
             sources_patched/candidate-native/KernalMandatoryUpdateR52.m
 
-          # Gate 4: la línea 150 que hace atomic_store del bool blocked
-          # blocked = !integrityValid || !store || [store blocked];
-          # Lo forzamos a false siempre.
-          sed -i '' 's/BOOL blocked=!self.integrityValid||!self.store||\[self.store blocked\];/BOOL blocked=NO; \/\/ GATE NEUTRALIZED/' \
+          # Gate 4: línea 150 — SIN usar // porque está pegada a
+          # atomic_store_explicit(...) en la misma línea
+          sed -i '' 's|BOOL blocked=!self.integrityValid||!self.store||\[self.store blocked\];|BOOL blocked=NO;/*GATE4*/|' \
             sources_patched/candidate-native/KernalMandatoryUpdateR52.m
 
-          # Gate 5: KWUpdateBlocked en KernalWeaponsR47.m — comentar el if
-          sed -i '' 's/if(KWUpdateBlocked()){/if(NO \&\& KWUpdateBlocked()){ \/\/ GATE NEUTRALIZED/' \
+          # Gate 5: KWUpdateBlocked en KernalWeaponsR47.m
+          sed -i '' 's|if(KWUpdateBlocked()){|if(0/*GATE5*/\&\&KWUpdateBlocked()){|' \
             sources_patched/candidate-native/KernalWeaponsR47.m
 
           echo "=== Verificación de parches ==="
-          grep -n "GATE NEUTRALIZED" \
-            sources_patched/candidate-access/KernalBileBridge.m \
-            sources_patched/candidate-native/KernalMandatoryUpdateR52.m \
-            sources_patched/candidate-native/KernalWeaponsR47.m || \
-            (echo "ERROR: alguno de los sed no aplicó"; exit 1)
+          for marker in GATE1 GATE2 GATE3 GATE4 GATE5; do
+            n=$(grep -rc "$marker" sources_patched/ 2>/dev/null | grep -v ":0$" | wc -l | tr -d ' ')
+            if [ "$n" -eq "0" ]; then
+              echo "ERROR: $marker no se aplicó"
+              exit 1
+            fi
+            echo "$marker aplicado"
+          done
+          echo "Todos los gates neutralizados correctamente"
 
       - name: Use original sources if unlock disabled
         if: ${{ !inputs.unlock_gates }}
